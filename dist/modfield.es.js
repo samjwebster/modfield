@@ -4,7 +4,7 @@ var e = Math.PI * 2, t = (e, t, n, r) => {
 	return Math.sqrt(i * i + a * a);
 }, n = (e) => Math.PI / 180 * e, r = (e) => 180 / Math.PI * e, i = (e, t, n) => e + (t - e) * n, a = (e, t, n) => Math.max(t, Math.min(n, e)), o = (e, t) => Array.isArray(e) ? e[Math.floor(Math.random() * e.length)] : t === void 0 ? e === void 0 ? Math.random() : Math.random() * e : e + Math.random() * (t - e), s = class {
 	constructor(e, t) {
-		this.pos = e, this.modulator = t, this.weight = 1, this.bounds = null;
+		this.type = "circle", this.pos = e, this.modulator = t, this.weight = 1, this.bounds = null;
 	}
 	dist(e) {
 		return t(...this.pos, ...e);
@@ -15,7 +15,7 @@ var e = Math.PI * 2, t = (e, t, n, r) => {
 	}
 }, c = class {
 	constructor(e, t, n) {
-		this.pos = e, this.slope = t, this.modulator = n, this.weight = 1, this.bounds = null;
+		this.type = "line", this.pos = e, this.slope = t, this.modulator = n, this.weight = 1, this.bounds = null;
 	}
 	dist(e) {
 		let [t, n] = e, [r, i] = this.pos, a = this.slope, o = a, s = i - a * r;
@@ -27,7 +27,7 @@ var e = Math.PI * 2, t = (e, t, n, r) => {
 	}
 }, l = class {
 	constructor(e, t, n) {
-		this.posA = e, this.posB = t, this.modulator = n, this.weight = 1, this.bounds = null;
+		this.type = "segment", this.posA = e, this.posB = t, this.modulator = n, this.weight = 1, this.bounds = null;
 	}
 	dist(e) {
 		let [n, r] = e, [i, a] = this.posA, [o, s] = this.posB, c = n - i, l = r - a, u = o - i, d = s - a, f = c * u + l * d, p = u * u + d * d, m = -1;
@@ -41,7 +41,7 @@ var e = Math.PI * 2, t = (e, t, n, r) => {
 	}
 }, u = class {
 	constructor(e, t, n, r) {
-		this.pos = e, this.w = t, this.h = n, this.modulator = r, this.weight = 1, this.bounds = null;
+		this.type = "rect", this.pos = e, this.w = t, this.h = n, this.modulator = r, this.weight = 1, this.bounds = null;
 	}
 	dist(e) {
 		let [t, n] = e, [r, i] = this.pos, a = Math.max(Math.abs(t - r) - this.w / 2, 0), o = Math.max(Math.abs(n - i) - this.h / 2, 0);
@@ -53,7 +53,7 @@ var e = Math.PI * 2, t = (e, t, n, r) => {
 	}
 }, d = class {
 	constructor(e, t, n, r) {
-		this.pos = e, this.w = t, this.h = n, this.modulator = r, this.weight = 1, this.bounds = null;
+		this.type = "oval", this.pos = e, this.w = t, this.h = n, this.modulator = r, this.weight = 1, this.bounds = null;
 	}
 	dist(e) {
 		let [t, n] = e, [r, i] = this.pos, a = t - r, o = n - i;
@@ -65,7 +65,7 @@ var e = Math.PI * 2, t = (e, t, n, r) => {
 	}
 }, f = class {
 	constructor(t, r, i, a, o) {
-		this.pos = t, this.freq = r, this.angle = Math.abs(i) <= e ? i : n(i), this.cosAngle = Math.cos(this.angle), this.sinAngle = Math.sin(this.angle), this.amplitude = a, this.modulator = o, this.weight = 1, this.bounds = null;
+		this.type = "sine", this.pos = t, this.freq = r, this.angle = Math.abs(i) <= e ? i : n(i), this.cosAngle = Math.cos(this.angle), this.sinAngle = Math.sin(this.angle), this.amplitude = a, this.modulator = o, this.weight = 1, this.bounds = null;
 	}
 	dist(e) {
 		let [t, n] = e, [r, i] = this.pos, a = t - r, o = n - i, s = a * this.cosAngle + o * this.sinAngle, c = -a * this.sinAngle + o * this.cosAngle, l = Math.sin(s * this.freq) * this.amplitude;
@@ -77,7 +77,7 @@ var e = Math.PI * 2, t = (e, t, n, r) => {
 	}
 }, p = class {
 	constructor(e, t, n, r = 100) {
-		this.pos = e, this.turnRate = t, this.modulator = n, this.scale = r, this.weight = 1, this.bounds = null;
+		this.type = "vortex", this.pos = e, this.turnRate = t, this.modulator = n, this.scale = r, this.weight = 1, this.bounds = null;
 	}
 	dist(t) {
 		let [n, r] = t, [i, a] = this.pos, o = n - i, s = r - a, c = Math.sqrt(o * o + s * s), l = (Math.atan2(s, o) + Math.PI) / e * this.turnRate * this.scale;
@@ -89,7 +89,7 @@ var e = Math.PI * 2, t = (e, t, n, r) => {
 	}
 }, m = class {
 	constructor(e, t, n, r) {
-		this.pos = e, this.waveSpacing = t, this.wobble = n, this.modulator = r, this.weight = 1, this.bounds = null;
+		this.type = "radial", this.pos = e, this.waveSpacing = t, this.wobble = n, this.modulator = r, this.weight = 1, this.bounds = null;
 	}
 	dist(e) {
 		let [t, n] = e, [r, i] = this.pos, a = t - r, o = n - i, s = Math.sqrt(a * a + o * o) / Math.max(this.waveSpacing, 1e-4), c = Math.abs(s % 1 - .5) * 2, l = Math.abs(Math.sin(Math.atan2(o, a) * 3)) * this.wobble;
@@ -101,7 +101,7 @@ var e = Math.PI * 2, t = (e, t, n, r) => {
 	}
 }, h = class {
 	constructor(e, t, n) {
-		this.pos = e, this.axisAngle = t, this.modulator = n, this.weight = 1, this.bounds = null;
+		this.type = "cross", this.pos = e, this.axisAngle = t, this.modulator = n, this.weight = 1, this.bounds = null;
 	}
 	dist(e) {
 		let [t, n] = e, [r, i] = this.pos, a = t - r, o = n - i, s = this.axisAngle, c = Math.cos(s), l = Math.sin(s), u = a * c + o * l, d = -a * l + o * c;
@@ -113,7 +113,7 @@ var e = Math.PI * 2, t = (e, t, n, r) => {
 	}
 }, g = class {
 	constructor(e, t, n = 100) {
-		this.seedPoints = e, this.seedRadii = e.map(() => o(.5, 1.5) * n * .1), this.modulator = t, this.scale = n, this.weight = 1, this.bounds = null;
+		this.type = "cellular", this.seedPoints = e, this.seedRadii = e.map(() => o(.5, 1.5) * n * .1), this.modulator = t, this.scale = n, this.weight = 1, this.bounds = null;
 	}
 	dist(e) {
 		let n = Infinity;
@@ -128,56 +128,56 @@ var e = Math.PI * 2, t = (e, t, n, r) => {
 		return this.modulator.mod(n);
 	}
 }, _ = class {
-	constructor(e) {
-		this.val = e, this.inverted = !1;
+	constructor(e, t = 0, n = !1) {
+		this.type = "constant", this.val = e, this.gap = t, this.inverted = n;
 	}
 	mod(e) {
-		let t = e % this.val / this.val;
-		return this.inverted && (t = 1 - t), t;
+		let t = e % (this.val + this.gap);
+		return t < this.val ? t /= this.val : t = 0, this.inverted && (t = 1 - t), t;
 	}
 }, v = class {
-	constructor(e) {
-		this.val = e, this.inverted = !1;
+	constructor(e, t = 0, n = !1) {
+		this.type = "flipping_constant", this.val = e, this.gap = t, this.inverted = n;
 	}
 	mod(e) {
-		let t = Math.floor(e / this.val), n = e % this.val / this.val;
-		return this.inverted && (n = 1 - n), t % 2 == 0 ? n : 1 - n;
+		let t = this.val + this.gap, n = Math.floor(e / t), r = e % t;
+		return r < this.val ? r /= this.val : r = 0, this.inverted && (r = 1 - r), n % 2 == 0 ? r : 1 - r;
 	}
 }, y = class {
-	constructor(e, t) {
-		this.val = e, this.rate = t, this.inverted = !1;
+	constructor(e, t, n = 0, r = !1) {
+		this.type = "falloff", this.val = e, this.rate = t, this.gap = n, this.inverted = r;
 	}
 	mod(e) {
-		let t = 1 + e / this.val, n = this.val * (t * this.rate), r = e % n / n;
-		return this.inverted && (r = 1 - r), r;
+		let t = 1 + e / (this.val + this.gap), n = this.val * (t * this.rate), r = e % (n + this.gap * (t * this.rate));
+		return r < n ? r /= n : r = 0, this.inverted && (r = 1 - r), r;
 	}
 }, b = class {
-	constructor(e) {
-		this.val = e, this.inverted = !1;
+	constructor(e, t = 0, n = !1) {
+		this.type = "binary", this.val = e, this.gap = t, this.inverted = n;
 	}
 	mod(e) {
 		let t = Math.floor(e / this.val) % 2;
 		return this.inverted && (t = 1 - t), t;
 	}
 }, x = class {
-	constructor(e, t) {
-		this.stepSize = e, this.numSteps = t || 5, this.inverted = !1;
+	constructor(e, t, n = 0, r = !1) {
+		this.type = "step", this.stepSize = e, this.numSteps = t || 5, this.gap = n, this.inverted = r;
 	}
 	mod(e) {
-		let t = Math.floor(e / this.stepSize) % this.numSteps / this.numSteps;
-		return this.inverted && (t = 1 - t), t;
+		let t = e % (this.stepSize + this.gap);
+		return t < this.stepSize ? (t /= this.stepSize, t = Math.floor(t * this.numSteps) / this.numSteps) : t = 0, this.inverted && (t = 1 - t), t;
 	}
 }, S = class {
-	constructor(e, t = .5) {
-		this.period = e, this.dutyCycle = t, this.inverted = !1;
+	constructor(e, t = .5, n = 0, r = !1) {
+		this.type = "square_wave", this.period = e, this.dutyCycle = t, this.gap = n, this.inverted = r;
 	}
 	mod(e) {
 		let t = +(e % this.period / this.period < this.dutyCycle);
 		return this.inverted && (t = 1 - t), t;
 	}
 }, C = class {
-	constructor(e) {
-		this.decayScale = e, this.inverted = !1;
+	constructor(e, t = 0, n = !1) {
+		this.type = "decay", this.decayScale = e, this.gap = t, this.inverted = n;
 	}
 	mod(e) {
 		let t = 1 / (1 + e / this.decayScale);
@@ -390,10 +390,12 @@ function Y(e, t) {
 	return n;
 }
 function X(e = {}) {
-	let { scale: t = null, modulatorTypes: n = Object.keys(L), modulatorWeights: r = L, modRange: i = [.01, 1], modAffect: a = 1, invertChance: s = .5, falloffRateRange: c = [.01, .05], stepNumStepsRange: l = [5, 20], squarePeakSize: u = [.35, .7] } = e;
+	let { scale: t = null, modulatorTypes: n = Object.keys(L), modulatorWeights: r = L, modRange: i = [.01, 1], modAffect: a = 1, gapRange: s = [0, t * .5], invertChance: c = .5, falloffRateRange: l = [.01, .05], stepNumStepsRange: u = [5, 20], squarePeakSize: d = [.35, .7] } = e;
 	if (t == null) throw Error("Cannot generate a random modulator without a scale specified (designed to be min(width, height) of the viewing space). Please provide 'scale' in the modulatorOptions.");
-	let d = G(r, n.map((e) => W(e, z))), f = o(i[0], i[1]) * t * a, p = Math.round(f), m;
-	return m = d === "falloff" ? H.falloff(p, { rate: o(...c) }) : d === "step" ? H.step(p, { numSteps: Math.floor(o(...l)) }) : d === "squareWave" ? H.squareWave(p, { dutyCycle: o(...u) }) : (H[d] ?? H.constant)(p), m.inverted = o() < s, m;
+	let f = G(r, n.map((e) => W(e, z))), p = o(i[0], i[1]) * t * a, m = Math.round(p), h;
+	h = f === "falloff" ? H.falloff(m, { rate: o(...l) }) : f === "step" ? H.step(m, { numSteps: Math.floor(o(...u)) }) : f === "squareWave" ? H.squareWave(m, { dutyCycle: o(...d) }) : (H[f] ?? H.constant)(m), h.inverted = o() < c;
+	let g = o(...s);
+	return h.gap = g, h;
 }
 function Z(t = {}, n = {}) {
 	let { bounds: r = null, scale: i = Math.min(r.width, r.height), fieldTypes: a = Object.keys(R), fieldWeights: s = R, outsideChance: c = .25, outsideRange: l = [[-3, -.5], [1.5, 3]], weightRange: u = [0, 1], lineSlopeRange: d = [-e, e], widthRange: f = [.1, .25], heightRange: p = [.1, .25], sineFrequencyRange: m = [.0075, .0125], sineAmplitudeRange: h = [.25, .5], vortexTurnRateRange: g = [.05, 3], radialSpacingRange: _ = [.0125, .075], radialWobbleRange: v = [0, .1], cellularSeedCountRange: y = [3, 10] } = t;
@@ -401,6 +403,7 @@ function Z(t = {}, n = {}) {
 	let b = G(s, a.map((e) => W(e, B))), x = J(r, c, l), S = {
 		modulator: X({
 			scale: i,
+			gapRange: n.gapRange || [0, i * .5],
 			...n
 		}),
 		scale: i
@@ -466,22 +469,21 @@ function $(e = {}) {
 	return new P(l, q(i));
 }
 function ee(e = {}) {
-	let { w: t = null, h: n = null, groupAFieldCountRange: r = [4, 8], groupAFieldOptions: i = {}, groupAModulatorOptions: a = {}, groupAAggregatorOptions: s = {}, groupBFieldCountRange: c = [4, 8], groupBFieldOptions: l = {}, groupBModulatorOptions: u = {}, groupBAggregatorOptions: d = {}, flipFieldOptions: f = {}, flipFieldModulatorOptions: p = {}, flipFieldThresholdRange: m = [.25, .75] } = e;
-	return new F($({
+	let { w: t = null, h: n = null, groupAFieldCountRange: r = [4, 8], groupAFieldOptions: i = {}, groupAModulatorOptions: a = {}, groupAAggregatorOptions: s = {}, groupBFieldCountRange: c = [4, 8], groupBFieldOptions: l = {}, groupBModulatorOptions: u = {}, groupBAggregatorOptions: d = {}, flipFieldOptions: f = {}, flipFieldModulatorOptions: p = {}, flipFieldAggregatorOptions: m = {}, flipFieldThresholdRange: h = [.25, .75] } = e, g = $({
 		w: t,
 		h: n,
 		fieldCountRange: r,
 		aggregatorOptions: s,
 		fieldOptions: i,
 		modulatorOptions: a
-	}), $({
+	}), _ = $({
 		w: t,
 		h: n,
 		fieldCountRange: c,
 		aggregatorOptions: d,
 		fieldOptions: l,
 		modulatorOptions: u
-	}), Z({
+	}), v = Z({
 		bounds: {
 			width: t,
 			height: n
@@ -494,7 +496,8 @@ function ee(e = {}) {
 			},
 			...p
 		}
-	}), o(thresholdRange[0], thresholdRange[1]), resolvedAggregator);
+	}), y = o(...h), { aggregatorTypes: b = Object.keys(I), aggregatorWeights: x = I } = m;
+	return new F(g, _, v, y, q(m));
 }
 //#endregion
 export { b as BinaryModulator, g as CellularField, s as CircleField, _ as ConstantModulator, h as CrossField, I as DEFAULT_AGGREGATOR_WEIGHTS, R as DEFAULT_FIELD_WEIGHTS, L as DEFAULT_MODULATOR_WEIGHTS, C as DecayModulator, y as FalloffModulator, F as FieldFlipGroup, P as FieldGroup, v as FlippingConstantModulator, c as LineField, d as OvalField, m as RadialField, u as RectField, l as SegmentField, f as SineField, S as SquareWaveModulator, x as StepModulator, e as TAU, p as VortexField, k as aggregateAlternating, E as aggregateMax, T as aggregateMin, j as aggregateSpread, w as aggregateWeightedAvg, O as aggregateWeightedMedian, D as aggregateWeightedRandom, A as aggregateWeightedStdDev, a as constrain, r as degrees, t as dist, Z as generateRandomField, $ as generateRandomFieldGroup, Q as generateRandomFields, ee as generateRandomFlipFieldGroup, X as generateRandomModulator, i as lerp, n as radians, o as random, N as setWarmingSteps, M as warmingSteps };

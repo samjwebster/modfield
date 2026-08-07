@@ -63,13 +63,6 @@ class Composition {
 
         random()>0.5 ? xNMod *= 5 : yNMod *= 5;
 
-        // let modulator = ceil(random(2, 5));
-        // modulator = 4;
-        // let modulatorOffset = random(-1, 1)*PI/2;
-
-        // let nDetail = 0.75;
-        // nDetail = 0.25;
-
         let nDetail = random(0.25, 1.5);
 
         let ptsToDo = [];
@@ -84,17 +77,17 @@ class Composition {
             }
         }
 
-        let skipper = 100;
+        let skipper = 75;
 
         ptsToDo = shuffleArray(ptsToDo);
 
-        let fg = modfield.generateRandomFieldGroup({
-            w: width, h: height,
-        });
-
-        let fg2 = modfield.generateRandomFieldGroup({
-            w: width, h: height,
-        });
+        let fg = random() > 0.5 ? 
+            modfield.generateRandomFieldGroup({
+                w: width, h: height,
+            }):
+            modfield.generateRandomFlipFieldGroup({
+                w: width, h: height,
+            });
 
         let chunk_interval = 0.33;
 
@@ -105,35 +98,19 @@ class Composition {
             let i = pt[2];
             let j = pt[3];
 
-            // let n = noise(x/min(width,height) * nDetail * xNMod, y/min(width,height) * nDetail * yNMod, (i/countX + j/countY));
             let n = fg.mod([x, y]);
             n = fg.normalize(n);
-
-            // let nModulatorCheck = (n*100);
-            // nModulatorCheck = lerp(0, 50, n);
-            // let modResult = round(nModulatorCheck) % modulator;
-            // let modT = ((nModulatorCheck%modulator)-2)/(modulator-2);
-            // modT = -4 * (modT - 0.5) * (modT - 0.5) + 1;
-
-            // if(modResult <= 1) continue;
 
             let chunk_rem = n % chunk_interval;
             if(chunk_rem > chunk_interval * 0.10) continue;
 
-            // if(a < modulatorOffset) lerp(a, modulatorOffset, modT);
-            // else if(a > modulatorOffset) lerp(a, modulatorOffset+PI, modT);
-
-            let n2 = fg2.mod([x, y]);
-            n2 = fg2.normalize(n2);
-            let a = n2 * TAU + aOff;
-            
+            let a = n * TAU + aOff;
             let r = lerp(rRange[0], rRange[1], random());
             let rOffAmt = r/16;
             let pa = [x + random(-1,1)*rOffAmt + cos(a)*r/2, y + random(-1,1)*rOffAmt + sin(a)*r/2];
             let pb = [x + random(-1,1)*rOffAmt - cos(a)*r/2, y + random(-1,1)*rOffAmt - sin(a)*r/2];
 
             stroke(0);
-            // line(...pa, ...pb);
             scribblyLine(pa, pb, color(0), ((1-chunk_rem)**2)*1.5);
 
             if(ix % skipper == 0) yield;
@@ -164,7 +141,7 @@ function colTrans(col, amt) {
 function shuffleArray(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]]; // ES6 swap
+        [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr;
 }

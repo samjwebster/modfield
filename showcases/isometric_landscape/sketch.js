@@ -55,16 +55,30 @@ class Composition {
 
         this.heightScale = random(0.05, 0.30) * min(width, height);
 
-        this.heightGroup = modfield.generateRandomFieldGroup({
-            w: width, h: height,
-        });
+        this.heightGroup = random()>0.5 ?
+            modfield.generateRandomFieldGroup({
+                w: width, h: height,
+            }) :
+            modfield.generateRandomFlipFieldGroup({
+                w: width, h: height,
+            });
 
-        this.colorGroup = modfield.generateRandomFieldGroup({
-            w: width, h: height,
-            modulatorOptions: {
-                modAffect: 0.1,
-            }
-        });
+        this.colorGroup = random()>0.5 ?
+            modfield.generateRandomFieldGroup({
+                w: width, h: height,
+                modulatorOptions: {
+                    modAffect: 0.1,
+                }
+            }) : 
+            modfield.generateRandomFlipFieldGroup({
+                w: width, h: height,
+                modulatorOptionsA: {
+                    modAffect: 0.1,
+                },
+                modulatorOptionsB: {
+                    modAffect: 0.1,
+                }
+            });
 
         // warmFieldGroup(this.heightGroup, width, height, 30, 30);
         // warmFieldGroup(this.colorGroup, width, height, 30, 30);

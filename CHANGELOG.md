@@ -1,6 +1,10 @@
 # CHANGELOG.md
 All updates are listed in reverse chronological order (newest first, oldest last).
 
+# 1.2.1 (X/Y/2026)
+- Minor Change: Fixed `generateRandomFlipField()` parameter naming issues.
+- Improvement: added the `type` property for all fields and modulators, for named or aliased interaction
+
 # 1.2.0 (4/22/2026)
 - Improvement: Added a new default normalization method based on 5th and 95% statistical percentiles. To revert to the original minimum-maximum normalization, update `fg.normalize_mode` from `pcts` to `minmax`. 
 - Improvement: FieldGroups now have a warming stage for computing normalization-related values, which computes mods for `warmingSteps=1000` steps. This can be updated directly or through a new method `setWarmingSteps(numSteps)`. 
