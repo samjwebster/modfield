@@ -1,43 +1,8 @@
-let renderGenerator;
-let composition;
+// SKETCHY SURFACE: by ten twentythree. The composition is unchanged from the original showcase;
+// only the page setup was replaced by demos/host.js.
 
-function getCanvasDimensions() {
-    const container = document.getElementById('canvas_container');
-    const nextWidth = Math.max(1, container?.clientWidth || window.innerWidth || 1);
-    const nextHeight = Math.max(1, container?.clientHeight || window.innerHeight || 1);
-    return { width: nextWidth, height: nextHeight };
-}
-
-function setup() {
-    const { width: canvasWidth, height: canvasHeight } = getCanvasDimensions();
-    const cnv = createCanvas(canvasWidth, canvasHeight);
-    cnv.parent('canvas_container');
-
-    const resetButton = document.getElementById('reset-button');
-    resetButton.onclick = regenerate;
-
-    regenerate();
-}
-
-function windowResized() {
-    const { width: nextWidth, height: nextHeight } = getCanvasDimensions();
-    resizeCanvas(nextWidth, nextHeight);
-    regenerate();
-}
-
-function regenerate() {
-    granulated = false;
-
-    let c = new Composition();
-    renderGenerator = c.render();
-    loop();
-}
-
-function draw() {
-    let nxt = renderGenerator.next();
-    if(nxt.done) {
-        noLoop();
-    }
+function* piece() {
+  yield* new Composition().render();
 }
 
 class Composition {

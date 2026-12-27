@@ -1,41 +1,8 @@
-let renderGenerator;
-let composition;
+// ISOMETRIC LANDSCAPE: by ten twentythree. The composition is unchanged from the original showcase;
+// only the page setup was replaced by demos/host.js, and clamp() renamed (p5 2.x has its own).
 
-function getCanvasDimensions() {
-    const container = document.getElementById('canvas_container');
-    const nextWidth = Math.max(1, container?.clientWidth || window.innerWidth || 1);
-    const nextHeight = Math.max(1, container?.clientHeight || window.innerHeight || 1);
-    return { width: nextWidth, height: nextHeight };
-}
-
-function setup() {
-    const { width: canvasWidth, height: canvasHeight } = getCanvasDimensions();
-    const cnv = createCanvas(canvasWidth, canvasHeight);
-    cnv.parent('canvas_container');
-
-    const resetButton = document.getElementById('reset-button');
-    resetButton.onclick = regenerate;
-
-    regenerate();
-}
-
-function windowResized() {
-    const { width: nextWidth, height: nextHeight } = getCanvasDimensions();
-    resizeCanvas(nextWidth, nextHeight);
-    regenerate();
-}
-
-function regenerate() {
-    composition = new Composition();
-    renderGenerator = composition.render();
-    loop();
-}
-
-function draw() {
-    const nxt = renderGenerator.next();
-    if(nxt.done) {
-        noLoop();
-    }
+function* piece() {
+  yield* new Composition().render();
 }
 
 class Composition {
@@ -72,10 +39,10 @@ class Composition {
             }) : 
             modfield.generateRandomFlipFieldGroup({
                 w: width, h: height,
-                modulatorOptionsA: {
+                groupAModulatorOptions: {
                     modAffect: 0.1,
                 },
-                modulatorOptionsB: {
+                groupBModulatorOptions: {
                     modAffect: 0.1,
                 }
             });
@@ -319,7 +286,7 @@ class Cell {
     }
 }
 
-function clamp(value, minValue, maxValue) {
+function clampValue(value, minValue, maxValue) {
     return Math.min(maxValue, Math.max(minValue, value));
 }
 
@@ -349,8 +316,8 @@ function normalizeRampColor(colorValue) {
 
     return {
         h: ((h % 360) + 360) % 360,
-        s: clamp(sat, 0, 100),
-        l: clamp(lig, 0, 100)
+        s: clampValue(sat, 0, 100),
+        l: clampValue(lig, 0, 100)
     };
 }
 

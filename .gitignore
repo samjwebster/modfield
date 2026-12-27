@@ -5,3 +5,4 @@ node_modules
 .env.local
 .cache/
 .vite/
+modfield_docs.md

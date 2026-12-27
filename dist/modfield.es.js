@@ -369,14 +369,11 @@ function G(e, t) {
 	for (let e of n) if (i -= e.weight, i <= 0) return e.choice;
 	return t[t.length - 1];
 }
-function K(e, t) {
-	return e == null ? null : t[e] ?? e;
-}
-function q(e = {}) {
+function K(e = {}) {
 	let { aggregatorTypes: t = Object.keys(I), aggregatorWeights: n = I } = e;
-	return V[G(n, t.map((e) => K(e, V)))] ?? w;
+	return V[G(n, t)] ?? w;
 }
-function J(e, t = .25, n = [[-3, -.5], [1.5, 3]]) {
+function q(e, t = .25, n = [[-3, -.5], [1.5, 3]]) {
 	let r = Math.max(e.width, e.height), i = [o(e.width), o(e.height)];
 	if (o() < t) {
 		let e = o(n[0][0], n[0][1]), t = o(n[1][0], n[1][1]);
@@ -384,12 +381,12 @@ function J(e, t = .25, n = [[-3, -.5], [1.5, 3]]) {
 	}
 	return i;
 }
-function Y(e, t) {
+function J(e, t) {
 	let n = [];
 	for (let r = 0; r < t; r += 1) n.push([o(e.width), o(e.height)]);
 	return n;
 }
-function X(e = {}) {
+function Y(e = {}) {
 	let { scale: t = null, modulatorTypes: n = Object.keys(L), modulatorWeights: r = L, modRange: i = [.01, 1], modAffect: a = 1, gapRange: s = [0, t * .5], invertChance: c = .5, falloffRateRange: l = [.01, .05], stepNumStepsRange: u = [5, 20], squarePeakSize: d = [.35, .7] } = e;
 	if (t == null) throw Error("Cannot generate a random modulator without a scale specified (designed to be min(width, height) of the viewing space). Please provide 'scale' in the modulatorOptions.");
 	let f = G(r, n.map((e) => W(e, z))), p = o(i[0], i[1]) * t * a, m = Math.round(p), h;
@@ -397,11 +394,11 @@ function X(e = {}) {
 	let g = o(...s);
 	return h.gap = g, h;
 }
-function Z(t = {}, n = {}) {
+function X(t = {}, n = {}) {
 	let { bounds: r = null, scale: i = Math.min(r.width, r.height), fieldTypes: a = Object.keys(R), fieldWeights: s = R, outsideChance: c = .25, outsideRange: l = [[-3, -.5], [1.5, 3]], weightRange: u = [0, 1], lineSlopeRange: d = [-e, e], widthRange: f = [.1, .25], heightRange: p = [.1, .25], sineFrequencyRange: m = [.0075, .0125], sineAmplitudeRange: h = [.25, .5], vortexTurnRateRange: g = [.05, 3], radialSpacingRange: _ = [.0125, .075], radialWobbleRange: v = [0, .1], cellularSeedCountRange: y = [3, 10] } = t;
 	if (r == null) throw Error("Cannot generate a random field without bounds specified. Please provide 'bounds' in the fieldOptions.");
-	let b = G(s, a.map((e) => W(e, B))), x = J(r, c, l), S = {
-		modulator: X({
+	let b = G(s, a.map((e) => W(e, B))), x = q(r, c, l), S = {
+		modulator: Y({
 			scale: i,
 			gapRange: n.gapRange || [0, i * .5],
 			...n
@@ -447,17 +444,17 @@ function Z(t = {}, n = {}) {
 		let e = Math.floor(o(...y));
 		C = U.cellular(x, {
 			...S,
-			seedPoints: Y(r, e)
+			seedPoints: J(r, e)
 		});
 	} else C = U.circle(x, S);
 	return C.bounds = r, C.weight = o(...u), C;
 }
-function Q(e, t = {}, n = {}) {
+function Z(e, t = {}, n = {}) {
 	let r = [];
-	for (let i = 0; i < e; i += 1) r.push(Z(t, n));
+	for (let i = 0; i < e; i += 1) r.push(X(t, n));
 	return r;
 }
-function $(e = {}) {
+function Q(e = {}) {
 	let { w: t = null, h: n = null, fieldCountRange: r = [4, 8], aggregatorOptions: i = {}, fieldOptions: a = {}, modulatorOptions: s = {} } = e;
 	if (t === null || n === null) throw Error("Cannot generate a random field group without width and height specified. Please provide 'w' and 'h' in the groupOptions.");
 	let c = {
@@ -465,39 +462,32 @@ function $(e = {}) {
 		height: n
 	};
 	a.bounds = c, s.bounds = c;
-	let l = Q(Math.floor(o(...r)), a, s), { aggregatorTypes: u = Object.keys(I), aggregatorWeights: d = I } = i;
-	return new P(l, q(i));
+	let l = Z(Math.floor(o(...r)), a, s), { aggregatorTypes: u = Object.keys(I), aggregatorWeights: d = I } = i;
+	return new P(l, K(i));
 }
-function ee(e = {}) {
-	let { w: t = null, h: n = null, groupAFieldCountRange: r = [4, 8], groupAFieldOptions: i = {}, groupAModulatorOptions: a = {}, groupAAggregatorOptions: s = {}, groupBFieldCountRange: c = [4, 8], groupBFieldOptions: l = {}, groupBModulatorOptions: u = {}, groupBAggregatorOptions: d = {}, flipFieldOptions: f = {}, flipFieldModulatorOptions: p = {}, flipFieldAggregatorOptions: m = {}, flipFieldThresholdRange: h = [.25, .75] } = e, g = $({
+function $(e = {}) {
+	let { w: t = null, h: n = null, groupAFieldCountRange: r = [4, 8], groupAFieldOptions: i = {}, groupAModulatorOptions: a = {}, groupAAggregatorOptions: s = {}, groupBFieldCountRange: c = [4, 8], groupBFieldOptions: l = {}, groupBModulatorOptions: u = {}, groupBAggregatorOptions: d = {}, flipFieldOptions: f = {}, flipFieldModulatorOptions: p = {}, flipFieldAggregatorOptions: m = {}, flipFieldThresholdRange: h = [.25, .75] } = e, g = Q({
 		w: t,
 		h: n,
 		fieldCountRange: r,
 		aggregatorOptions: s,
 		fieldOptions: i,
 		modulatorOptions: a
-	}), _ = $({
+	}), _ = Q({
 		w: t,
 		h: n,
 		fieldCountRange: c,
 		aggregatorOptions: d,
 		fieldOptions: l,
 		modulatorOptions: u
-	}), v = Z({
+	}), v = X({
 		bounds: {
 			width: t,
 			height: n
 		},
-		...f,
-		modulatorOptions: {
-			bounds: {
-				width: t,
-				height: n
-			},
-			...p
-		}
-	}), y = o(...h), { aggregatorTypes: b = Object.keys(I), aggregatorWeights: x = I } = m;
-	return new F(g, _, v, y, q(m));
+		...f
+	}, p), y = o(...h), { aggregatorTypes: b = Object.keys(I), aggregatorWeights: x = I } = m;
+	return new F(g, _, v, y, K(m));
 }
 //#endregion
-export { b as BinaryModulator, g as CellularField, s as CircleField, _ as ConstantModulator, h as CrossField, I as DEFAULT_AGGREGATOR_WEIGHTS, R as DEFAULT_FIELD_WEIGHTS, L as DEFAULT_MODULATOR_WEIGHTS, C as DecayModulator, y as FalloffModulator, F as FieldFlipGroup, P as FieldGroup, v as FlippingConstantModulator, c as LineField, d as OvalField, m as RadialField, u as RectField, l as SegmentField, f as SineField, S as SquareWaveModulator, x as StepModulator, e as TAU, p as VortexField, k as aggregateAlternating, E as aggregateMax, T as aggregateMin, j as aggregateSpread, w as aggregateWeightedAvg, O as aggregateWeightedMedian, D as aggregateWeightedRandom, A as aggregateWeightedStdDev, a as constrain, r as degrees, t as dist, Z as generateRandomField, $ as generateRandomFieldGroup, Q as generateRandomFields, ee as generateRandomFlipFieldGroup, X as generateRandomModulator, i as lerp, n as radians, o as random, N as setWarmingSteps, M as warmingSteps };
+export { b as BinaryModulator, g as CellularField, s as CircleField, _ as ConstantModulator, h as CrossField, I as DEFAULT_AGGREGATOR_WEIGHTS, R as DEFAULT_FIELD_WEIGHTS, L as DEFAULT_MODULATOR_WEIGHTS, C as DecayModulator, y as FalloffModulator, F as FieldFlipGroup, P as FieldGroup, v as FlippingConstantModulator, c as LineField, d as OvalField, m as RadialField, u as RectField, l as SegmentField, f as SineField, S as SquareWaveModulator, x as StepModulator, e as TAU, p as VortexField, k as aggregateAlternating, E as aggregateMax, T as aggregateMin, j as aggregateSpread, w as aggregateWeightedAvg, O as aggregateWeightedMedian, D as aggregateWeightedRandom, A as aggregateWeightedStdDev, a as constrain, r as degrees, t as dist, X as generateRandomField, Q as generateRandomFieldGroup, Z as generateRandomFields, $ as generateRandomFlipFieldGroup, Y as generateRandomModulator, i as lerp, n as radians, o as random, N as setWarmingSteps, M as warmingSteps };

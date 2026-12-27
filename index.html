@@ -1,133 +1,333 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>modfield.js - demo</title>
-        <link rel="icon" type="image/png" href="./favicon.png">
-    <script>
-        (() => {
-            const saved = localStorage.getItem('modfield-theme');
-            const theme = saved === 'dark' || saved === 'light'
-                ? saved
-                : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-
-            document.documentElement.setAttribute('data-theme', theme);
-            document.documentElement.style.colorScheme = theme;
-        })();
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./styles/shared.css">
-    <link rel="stylesheet" href="./styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>modfield.js</title>
+  <meta name="description" content="Repeat, combine and normalize distance functions into 2D patterns. Sample it anywhere you would use 2D noise. Plain JavaScript, works with p5.">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="site/style.css">
+  <script src="dist/modfield.umd.js"></script>
 </head>
 <body>
-    <main class="page">
-        <div class="topbar">
-            <h1 class="heading"><a href="./" style="text-decoration: none; color: inherit;">modfield.js</a></h1>
-            <div class="actions">
-                <a class="doc-link" href="https://github.com/samjwebster/modfield" target="_blank" aria-label="Open GitHub repository">
-                    github <span class="doc-link-arrow" aria-hidden="true">&uarr;</span>
-                </a>
-                <a class="doc-link" href="./showcases/" aria-label="Open showcases">
-                    showcases <span class="doc-link-arrow" aria-hidden="true">&rarr;</span>
-                </a>
-                <a class="doc-link" href="./docs/" aria-label="Open documentation">
-                    documentation <span class="doc-link-arrow" aria-hidden="true">&rarr;</span>
-                </a>
-                <button type="button" id="theme-toggle" aria-label="Toggle theme"></button>
-            </div>
-        </div>
 
-        <div class="workspace" id="workspace">
-            <section class="panel display-panel" id="display-panel">
-                <div class="display-area" id="display-area">
-                    <div class="viz-frame">
-                        <div id="canvas-container"></div>
-                    </div>
-                </div>
+<header class="wrap">
+  <p class="byline">Created by Sam Webster · <a href="https://samjwebster.com">samjwebster.com</a> · <a href="https://github.com/samjwebster">github.com/samjwebster</a> · <a href="https://instagram.com/tntwntythr">instagram.com/tntwntythr</a></p>
+  <h1>modfield</h1>
+  <p class="lede">Patterns made by measuring the distance to a few shapes, repeating each distance with a modulo, and combining the results.
+    Sample it at any <code>[x, y]</code>, anywhere you would use 2D noise. Plain JavaScript with no canvas or p5 needed.</p>
+  <nav>
+    <a href="dist/modfield.umd.js" download>modfield.umd.js <small>15 KB, script tag</small></a>
+    <a href="dist/modfield.es.js" download>modfield.es.js <small>18 KB, ES module</small></a>
+    <a href="#api">API</a>
+    <a href="demos/index.html">Demos</a>
+    <a href="explorer/index.html">Explorer</a>
+    <a href="https://github.com/samjwebster/modfield">GitHub</a>
+  </nav>
+</header>
 
-                <div class="bottom">
-                    <!-- <button type="button" class="regen" id="regen-btn">regenerate</button> -->
-                    <button type="button" class="regen font-mono" id="regen-btn">&#8635; modfield.generateRandomFieldGroup(w, h)</button>
+<section class="wrap">
+  <figure>
+    <div class="sketch" id="hero"><canvas width="992" height="440" role="img" aria-label="A random modfield"></canvas></div>
+    <figcaption>
+      <span id="hero-info" aria-live="polite"></span>
+      <button id="hero-back" style="margin-left:auto" disabled>back</button>
+      <button id="hero-next" style="margin-left:0">new modfield</button>
+    </figcaption>
+  </figure>
+</section>
 
-                    <span class="countdown" id="countdown">regenerating in 10s</span>
-                    <button type="button" class="config-toggle" id="config-toggle">settings</button>
-                </div>
-            </section>
+<section class="wrap">
+  <h2>Quick start</h2>
+  <div class="cols">
+<pre><code>&lt;script src="p5.min.js">&lt;/script>
+&lt;script src="modfield.umd.js">&lt;/script>
+&lt;script src="sketch.js">&lt;/script></code></pre>
+<pre><code>// or: npm install modfield
+import { generateRandomFieldGroup } from "modfield";
+const { generateRandomFieldGroup } = require("modfield");</code></pre>
+  </div>
+<pre><code>// sketch.js: a grid of dots sized by a random modfield
+function setup() {
+  createCanvas(800, 600);
+  background(250);
+  fill(20);
+  noStroke();
 
-            <section class="panel config-panel" id="config-panel">
-                <div class="config-section">
-                    <label class="config-label">
-                        cell size
-                        <span class="config-label-value" id="cell-size-value">3.5%</span>
-                    </label>
-                    <input type="range" id="cell-size" min="0.01" max="0.1" step="0.001" value="0.035">
-                </div>
+  const group = modfield.generateRandomFieldGroup({ w: width, h: height });
 
-                <div class="config-section">
-                    <label class="config-label" for="shape-mode">cell shape</label>
-                    <select class="config-select" id="shape-mode">
-                        <option value="circle">circle</option>
-                        <option value="rounded-rect" selected>rounded rect</option>
-                        <option value="rect">rect</option>
-                        <option value="diamond">diamond</option>
-                        <option value="triangle">triangle</option>
-                    </select>
-                </div>
+  for (let x = 5; x &lt; width; x += 10) {
+    for (let y = 5; y &lt; height; y += 10) {
+      const v = group.normalize(group.mod([x, y]));   // 0..1
+      circle(x, y, v * 10);
+    }
+  }
+}</code></pre>
+  <p class="note">Make a group once, then sample it as often as you like. Positions use the same units as <code>w</code> and <code>h</code>, normally pixels.</p>
+</section>
 
-                <div class="config-section">
-                    <label class="config-label">
-                        shape padding
-                        <span class="config-label-value" id="shape-padding-value">10%</span>
-                    </label>
-                    <input type="range" id="shape-padding" min="0" max="0.24" step="0.01" value="0.10">
-                </div>
+<section class="wrap demo">
+  <h2>How it works</h2>
+  <p>A <b>field</b> measures the distance to a shape. A <b>modulator</b> turns that distance into a repeating value.
+    An <b>aggregator</b> combines several of those into one. Move over any panel to drag the circle around.</p>
+  <div class="tiles four" id="how">
+    <div class="tile"><canvas></canvas><p><code>circle.dist(pos)</code><br>distance to a point</p></div>
+    <div class="tile"><canvas></canvas><p><code>circle.mod(pos)</code><br>repeated every 40 px</p></div>
+    <div class="tile"><canvas></canvas><p><code>line.mod(pos)</code><br>a second field</p></div>
+    <div class="tile"><canvas></canvas><p><code>group.mod(pos)</code><br>the average of both</p></div>
+  </div>
+<pre><code>const { CircleField, LineField, ConstantModulator, FieldGroup, aggregateWeightedAvg } = modfield;
 
-                <div class="config-section">
-                    <!-- <label class="config-label">color interpolation</label> -->
-                    <div class="config-option">
-                        <input type="checkbox" id="color-mixing" checked>
-                        <label for="color-mixing">enable color mixing</label>
-                        <input type="checkbox" id="greyscale" unchecked>
-                        <label for="greyscale">greyscale</label>
-                    </div>
-                </div>
+const circle = new CircleField([120, 90], new ConstantModulator(40));
+const line = new LineField([0, 0], 0.6, new ConstantModulator(55));     // through [0, 0], slope 0.6
 
-                <div class="config-section">
-                    <label class="config-label">
-                        mod affect
-                        <span class="config-label-value" id="mod-affect-value">1.0x</span>
-                    </label>
-                    <input type="range" id="mod-affect" min="0.1" max="3.0" step="0.1" value="1.0">
-                    <div class="config-help">rescales modulator control values; generally, lower = higher detail</div>
-                </div>
+circle.bounds = { width, height };      // lets the group work out its normalizing range
+const group = new FieldGroup([circle, line], aggregateWeightedAvg);
 
-                <div class="config-section">
-                    <label class="config-label">field count range</label>
-                    <div class="config-range-grid">
-                        <div>
-                            <label for="field-count-min">min</label>
-                            <input type="number" id="field-count-min" min="1" max="16" step="1" value="3">
-                        </div>
-                        <div>
-                            <label for="field-count-max">max</label>
-                            <input type="number" id="field-count-max" min="1" max="16" step="1" value="6">
-                        </div>
-                    </div>
-                    <div class="config-help">0 < min <= max <= 16</div>
-                </div>
+group.normalize(group.mod([x, y]));     // 0..1</code></pre>
+</section>
 
-                <div class="config-section config-actions">
-                    <button type="button" class="reset-settings" id="reset-settings">reset settings</button>
-                </div>
-            </section>
-        </div>
-    </main>
+<section class="wrap demo">
+  <h2>Fields</h2>
+  <p>Ten distance functions, all shown with the same modulator.</p>
+  <figure>
+    <div class="tiles" id="fields"></div>
+    <figcaption>
+      <label>modulator <select id="fields-mod"></select></label>
+      <label>interval <input type="range" id="fields-val" min="6" max="90" value="30"></label>
+    </figcaption>
+  </figure>
+<pre><code>new CircleField([x, y], modulator);
+new RectField([x, y], w, h, modulator);                        // centred on [x, y]
+new SineField([x, y], freq, angle, amplitude, modulator);
+new CellularField([[x1, y1], [x2, y2], ...], modulator, scale);
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
-    <script src="./dist/modfield.umd.js"></script>
-    <script type="module" src="./index.js"></script>
+field.weight = 0.5;        // its say in the group, default 1
+field.dist([x, y]);        // plain distance
+field.mod([x, y]);         // distance through the modulator</code></pre>
+  <p class="note"><code>RadialField</code> is the odd one out: its distance only runs from 0 to about 1 plus <code>wobble</code>, so it needs a much smaller interval than the others.</p>
+</section>
+
+<section class="wrap demo">
+  <h2>Modulators</h2>
+  <p>Seven ways to turn a distance into a value from 0 to 1. Each plot runs outward from distance 0, with the same values as a strip below.</p>
+  <figure>
+    <div class="tiles four" id="mods"></div>
+    <figcaption>
+      <label>interval <input type="range" id="mods-val" min="15" max="150" value="60"></label>
+      <label>gap <input type="range" id="mods-gap" min="0" max="80" value="0"></label>
+      <label><input type="checkbox" id="mods-inv"> inverted</label>
+      <span id="mods-out"></span>
+    </figcaption>
+  </figure>
+<pre><code>new ConstantModulator(60);                  // interval
+new ConstantModulator(60, 20, true);        // interval, gap, inverted
+new FalloffModulator(60, 0.03);             // interval, rate: bands widen with distance
+new StepModulator(60, 5);                   // interval, number of steps
+new SquareWaveModulator(60, 0.35);          // period, share of it that is on</code></pre>
+  <p class="note">The gap is a flat stretch after each interval. Binary, square wave and decay ignore it.</p>
+</section>
+
+<section class="wrap demo">
+  <h2>Aggregators</h2>
+  <p>The same fields, combined eight ways.</p>
+  <figure>
+    <div class="tiles four" id="aggs"></div>
+    <figcaption><span id="aggs-info"></span> <button id="aggs-new">new fields</button></figcaption>
+  </figure>
+<pre><code>const group = new FieldGroup(fields, aggregateSpread);
+
+group.aggregator = aggregateMin;     // swap it later...
+group.warm();                        // ...then refresh the normalizing range
+
+// or write your own
+new FieldGroup(fields, (values, weights) => values[0] * values[1]);</code></pre>
+</section>
+
+<section class="wrap demo">
+  <h2>Flip groups</h2>
+  <p>A flip group holds two groups and one extra field. Where that field's value is above the threshold you get group B, elsewhere group A.</p>
+  <figure>
+    <div class="tiles four" id="flip">
+      <div class="tile"><canvas></canvas><p><code>groupA</code></p></div>
+      <div class="tile"><canvas></canvas><p><code>groupB</code></p></div>
+      <div class="tile"><canvas></canvas><p><code>flipField</code></p></div>
+      <div class="tile"><canvas></canvas><p>the flip group</p></div>
+    </div>
+    <figcaption>
+      <label>threshold <input type="range" id="flip-th" min="0" max="1" step="0.01" value="0.5"></label>
+      <span id="flip-out"></span>
+      <button id="flip-new">new flip group</button>
+    </figcaption>
+  </figure>
+<pre><code>const flip = generateRandomFlipFieldGroup({ w: width, h: height });
+
+// normalize() needs to know which group the value came from
+const useB = flip.flipField.mod([x, y]) > flip.threshold;
+const v = flip.normalize(flip.mod([x, y]), useB);</code></pre>
+</section>
+
+<section class="wrap demo">
+  <h2>Normalizing</h2>
+  <p>Combined values often crowd into a narrow range. A new group takes 1000 random samples, and
+    <code>normalize()</code> uses them to stretch that range over 0 to 1.</p>
+  <div class="cols">
+    <figure>
+      <div class="tiles two" id="norm">
+        <div class="tile"><canvas></canvas><p><code>group.mod(pos)</code></p></div>
+        <div class="tile"><canvas></canvas><p><code>group.normalize(...)</code></p></div>
+      </div>
+      <figcaption><span id="norm-out"></span> <button id="norm-new">new group</button></figcaption>
+    </figure>
+<pre><code>// default: estimated 5th to 95th percentile
+group.normalize_mode = "pcts";
+
+// or the lowest and highest values seen so far:
+// sample everything first, then normalize
+group.normalize_mode = "minmax";
+
+modfield.setWarmingSteps(4000);  // for later groups</code></pre>
+  </div>
+  <p class="note">The samples are taken inside <code>fields[0].bounds</code>. The random generators set it; for fields you build yourself, set it before making the group.
+    Without it, <code>normalize()</code> only clamps to 0..1.</p>
+</section>
+
+<section class="wrap demo">
+  <h2>Random generation</h2>
+  <p>Every part can be random, with as much or as little control as you want. The <a href="explorer/index.html">Explorer</a> has a control for each option and writes the code for you.</p>
+<pre><code>const group = generateRandomFieldGroup({
+  w: width, h: height,                          // required
+  fieldCountRange: [3, 6],                      // 3 to 5 fields: the top end is not included
+  fieldOptions: { fieldTypes: ["circle", "oval", "vortex"], outsideChance: 0 },
+  modulatorOptions: { modulatorTypes: ["constant", "step"], modAffect: 0.4 },   // lower = finer
+  aggregatorOptions: { aggregatorTypes: ["aggregateWeightedAvg", "aggregateSpread"] },
+});</code></pre>
+  <p>modfield draws its randomness from <code>Math.random</code>, so p5's <code>randomSeed()</code> does not affect it. To get the same group every time, swap <code>Math.random</code> while generating:</p>
+<pre><code>const original = Math.random;
+randomSeed(7);
+Math.random = () => random();      // p5's seeded random
+const group = modfield.generateRandomFieldGroup({ w: width, h: height });
+Math.random = original;</code></pre>
+</section>
+
+<section class="wrap" id="api">
+  <h2>API</h2>
+
+  <h3>Groups</h3>
+  <div class="scroll"><table>
+    <tr><td><code>new FieldGroup(fields, aggregator?)</code></td><td>default aggregator: <code>aggregateWeightedAvg</code></td></tr>
+    <tr><td><code>group.mod([x, y])</code></td><td>the combined value, not normalized</td></tr>
+    <tr><td><code>group.normalize(value)</code></td><td>to 0..1, clamped. <code>normalize_pcts()</code> and <code>normalize_minmax()</code> do the same without clamping</td></tr>
+    <tr><td><code>group.normalize_mode</code></td><td><code>"pcts"</code> (default) or <code>"minmax"</code></td></tr>
+    <tr><td><code>group.warm()</code></td><td>resample the normalizing range; call it after changing fields, weights or aggregator</td></tr>
+    <tr><td><code>setWarmingSteps(n)</code></td><td>samples taken per new group; default 1000</td></tr>
+    <tr><td><code>new FieldFlipGroup(a, b, flipField, threshold)</code></td><td><code>mod([x, y])</code>, <code>normalize(value, useB)</code></td></tr>
+  </table></div>
+
+  <h3>Fields</h3>
+  <p class="note">Every field has <code>dist(pos)</code>, <code>mod(pos)</code>, <code>weight</code>, <code>bounds</code>, <code>modulator</code> and <code>type</code>. Distances are rounded to whole pixels before modulating; pass <code>mod(pos, false)</code> to skip that.</p>
+  <div class="scroll"><table>
+    <tr><th>constructor</th><th>name for fieldTypes</th><th></th></tr>
+    <tr><td><code>CircleField(pos, modulator)</code></td><td><code>"circle"</code></td><td>from a point</td></tr>
+    <tr><td><code>LineField(pos, slope, modulator)</code></td><td><code>"line"</code></td><td>from an endless line; slope is rise over run</td></tr>
+    <tr><td><code>SegmentField(posA, posB, modulator)</code></td><td><code>"segment"</code></td><td>from a line with two ends</td></tr>
+    <tr><td><code>RectField(pos, w, h, modulator)</code></td><td><code>"rect"</code></td><td>from the outside of a rectangle; 0 inside</td></tr>
+    <tr><td><code>OvalField(pos, w, h, modulator)</code></td><td><code>"oval"</code></td><td>from a point, stretched by w and h</td></tr>
+    <tr><td><code>SineField(pos, freq, angle, amplitude, modulator)</code></td><td><code>"sine"</code></td><td>from a sine wave; freq in radians per px</td></tr>
+    <tr><td><code>VortexField(pos, turnRate, modulator, scale?)</code></td><td><code>"vortex"</code></td><td>from a spiral arm; use <code>min(w, h)</code> for scale (default 100)</td></tr>
+    <tr><td><code>RadialField(pos, waveSpacing, wobble, modulator)</code></td><td><code>"radial"</code></td><td>rays around a point; distances stay near 0 to 1 + wobble</td></tr>
+    <tr><td><code>CrossField(pos, axisAngle, modulator)</code></td><td><code>"mirror"</code></td><td>from two lines crossing at right angles</td></tr>
+    <tr><td><code>CellularField(seedPoints, modulator, scale?)</code></td><td><code>"cellular"</code></td><td>from the nearest of several circles with random radii</td></tr>
+  </table></div>
+
+  <h3>Modulators</h3>
+  <p class="note">All take <code>gap = 0</code> and <code>inverted = false</code> as their last two arguments. The first argument is in pixels and must be above 0.</p>
+  <div class="scroll"><table>
+    <tr><th>constructor</th><th>name for modulatorTypes</th><th></th></tr>
+    <tr><td><code>ConstantModulator(val)</code></td><td><code>"constant"</code></td><td>ramps up, then snaps back</td></tr>
+    <tr><td><code>FlippingConstantModulator(val)</code></td><td><code>"flippingConstant"</code></td><td>ramps up, then down</td></tr>
+    <tr><td><code>FalloffModulator(val, rate)</code></td><td><code>"falloff"</code></td><td>ramps that widen with distance; try a rate of 0.01 to 0.05</td></tr>
+    <tr><td><code>BinaryModulator(val)</code></td><td><code>"binary"</code></td><td>0 and 1 in turn</td></tr>
+    <tr><td><code>StepModulator(stepSize, numSteps)</code></td><td><code>"step"</code></td><td>a ramp in flat steps</td></tr>
+    <tr><td><code>SquareWaveModulator(period, dutyCycle = 0.5)</code></td><td><code>"squareWave"</code></td><td>on for <code>dutyCycle</code> of each period</td></tr>
+    <tr><td><code>DecayModulator(decayScale)</code></td><td><code>"decay"</code></td><td>fades from 1 towards 0 without repeating</td></tr>
+  </table></div>
+
+  <h3>Aggregators</h3>
+  <p class="note">Functions of <code>(values, weights)</code>. Their names double as the names for <code>aggregatorTypes</code>.</p>
+  <div class="scroll"><table>
+    <tr><td><code>aggregateWeightedAvg</code></td><td>weighted average</td></tr>
+    <tr><td><code>aggregateWeightedMedian</code></td><td>weighted median</td></tr>
+    <tr><td><code>aggregateMin</code>, <code>aggregateMax</code></td><td>lowest or highest <code>value * weight</code></td></tr>
+    <tr><td><code>aggregateSpread</code></td><td>highest minus lowest <code>value * weight</code></td></tr>
+    <tr><td><code>aggregateWeightedStdDev</code></td><td>how much the fields disagree</td></tr>
+    <tr><td><code>aggregateAlternating</code></td><td>even-numbered fields, divided by the weights of the odd ones; can go above 1</td></tr>
+    <tr><td><code>aggregateWeightedRandom</code></td><td>picks one field at random on every call, so it looks grainy</td></tr>
+  </table></div>
+
+  <h3>Random generators</h3>
+  <div class="scroll"><table>
+    <tr><td><code>generateRandomFieldGroup({ w, h, ... })</code></td><td><code>fieldCountRange</code> <code>[4, 8]</code>, <code>fieldOptions</code>, <code>modulatorOptions</code>, <code>aggregatorOptions</code></td></tr>
+    <tr><td><code>generateRandomFlipFieldGroup({ w, h, ... })</code></td><td><code>groupAFieldCountRange</code>, <code>groupAFieldOptions</code>, <code>groupAModulatorOptions</code>, <code>groupAAggregatorOptions</code>, the same four for <code>groupB</code>,
+      <code>flipFieldOptions</code>, <code>flipFieldModulatorOptions</code>, <code>flipFieldThresholdRange</code> <code>[0.25, 0.75]</code></td></tr>
+    <tr><td><code>generateRandomField(fieldOptions, modulatorOptions?)</code></td><td><code>fieldOptions.bounds</code> is required: <code>{ width, height }</code></td></tr>
+    <tr><td><code>generateRandomFields(count, fieldOptions, modulatorOptions?)</code></td><td>an array of them</td></tr>
+    <tr><td><code>generateRandomModulator(modulatorOptions)</code></td><td><code>modulatorOptions.scale</code> is required; use <code>min(w, h)</code></td></tr>
+  </table></div>
+
+  <h3>fieldOptions</h3>
+  <p class="note">Ranges are <code>[min, max]</code>. "× scale" means multiplied by <code>scale</code>, which is the shorter side of the bounds unless you set it. Misspelled options are ignored without an error.</p>
+  <div class="scroll"><table>
+    <tr><th>option</th><th>default</th><th></th></tr>
+    <tr><td><code>fieldTypes</code></td><td>all ten</td><td>names from the table above; an unknown name gives a circle</td></tr>
+    <tr><td><code>fieldWeights</code></td><td>1 each</td><td>how likely each type is, e.g. <code>{ circle: 3 }</code></td></tr>
+    <tr><td><code>weightRange</code></td><td><code>[0, 1]</code></td><td>the field's weight in its group</td></tr>
+    <tr><td><code>outsideChance</code></td><td><code>0.25</code></td><td>chance of placing it off the canvas</td></tr>
+    <tr><td><code>outsideRange</code></td><td><code>[[-3, -0.5], [1.5, 3]]</code></td><td>how far off in x and y, × the longer side; each axis has a 50% chance of using 1.5 to 3 instead</td></tr>
+    <tr><td><code>scale</code></td><td><code>min(width, height)</code></td><td></td></tr>
+    <tr><td><code>lineSlopeRange</code></td><td><code>[-TAU, TAU]</code></td><td>line</td></tr>
+    <tr><td><code>widthRange</code>, <code>heightRange</code></td><td><code>[0.1, 0.25]</code></td><td>rect and oval, × scale</td></tr>
+    <tr><td><code>sineFrequencyRange</code></td><td><code>[0.0075, 0.0125]</code></td><td>sine, radians per px</td></tr>
+    <tr><td><code>sineAmplitudeRange</code></td><td><code>[0.25, 0.5]</code></td><td>sine, × scale</td></tr>
+    <tr><td><code>vortexTurnRateRange</code></td><td><code>[0.05, 3]</code></td><td>vortex</td></tr>
+    <tr><td><code>radialSpacingRange</code></td><td><code>[0.0125, 0.075]</code></td><td>radial, × scale</td></tr>
+    <tr><td><code>radialWobbleRange</code></td><td><code>[0, 0.1]</code></td><td>radial, × scale</td></tr>
+    <tr><td><code>cellularSeedCountRange</code></td><td><code>[3, 10]</code></td><td>cellular; the top end is not included</td></tr>
+  </table></div>
+
+  <h3>modulatorOptions</h3>
+  <div class="scroll"><table>
+    <tr><th>option</th><th>default</th><th></th></tr>
+    <tr><td><code>modulatorTypes</code></td><td>all seven</td><td>an unknown name gives a constant modulator</td></tr>
+    <tr><td><code>modulatorWeights</code></td><td><code>DEFAULT_MODULATOR_WEIGHTS</code></td><td>how likely each type is</td></tr>
+    <tr><td><code>modRange</code></td><td><code>[0.01, 1]</code></td><td>interval, × scale, rounded to whole pixels</td></tr>
+    <tr><td><code>modAffect</code></td><td><code>1</code></td><td>multiplies the interval; the quickest way to change the level of detail</td></tr>
+    <tr><td><code>gapRange</code></td><td><code>[0, scale / 2]</code></td><td>gap between intervals in pixels; <code>[0, 0]</code> for none</td></tr>
+    <tr><td><code>invertChance</code></td><td><code>0.5</code></td><td></td></tr>
+    <tr><td><code>falloffRateRange</code></td><td><code>[0.01, 0.05]</code></td><td>falloff</td></tr>
+    <tr><td><code>stepNumStepsRange</code></td><td><code>[5, 20]</code></td><td>step; the top end is not included</td></tr>
+    <tr><td><code>squarePeakSize</code></td><td><code>[0.35, 0.7]</code></td><td>square wave duty cycle</td></tr>
+  </table></div>
+
+  <h3>aggregatorOptions</h3>
+  <div class="scroll"><table>
+    <tr><td><code>aggregatorTypes</code></td><td>default: all eight</td></tr>
+    <tr><td><code>aggregatorWeights</code></td><td>default: <code>DEFAULT_AGGREGATOR_WEIGHTS</code>, which favours the average</td></tr>
+  </table></div>
+
+  <h3>Utilities</h3>
+  <div class="scroll"><table>
+    <tr><td><code>dist(x1, y1, x2, y2)</code>, <code>lerp(a, b, t)</code>, <code>constrain(v, min, max)</code></td><td></td></tr>
+    <tr><td><code>radians(deg)</code>, <code>degrees(rad)</code>, <code>TAU</code></td><td></td></tr>
+    <tr><td><code>random()</code>, <code>random(max)</code>, <code>random(min, max)</code>, <code>random(array)</code></td><td>like p5's, but not seedable</td></tr>
+  </table></div>
+</section>
+
+<footer class="wrap">
+  <a href="demos/index.html">Demos</a> · <a href="explorer/index.html">Explorer</a> (every option, live) · <a href="https://github.com/samjwebster/modfield/blob/main/CHANGELOG.md">Changelog</a> · MIT License
+</footer>
+
+<script src="site/kit.js"></script>
+<script src="site/home.js"></script>
 </body>
 </html>

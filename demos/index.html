@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>modfield · demos</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="../site/style.css">
+</head>
+<body class="studio-body">
+<div class="studio">
+  <aside class="panel">
+    <a class="back" href="../index.html">← modfield</a>
+    <p class="byline">Created by Sam Webster · <a href="https://samjwebster.com">samjwebster.com</a> · <a href="https://github.com/samjwebster">github.com/samjwebster</a> · <a href="https://instagram.com/tntwntythr">instagram.com/tntwntythr</a></p>
+    <h1>Demos</h1>
+    <p class="dim" style="margin:0">Generative p5 sketches. Where other sketches would sample noise, these sample a modfield.</p>
+
+    <h3>Piece</h3>
+    <select id="pick" aria-label="Piece"></select>
+    <div class="row">
+      <button id="new">new seed</button>
+      <button id="save">save PNG</button>
+    </div>
+    <p id="state" class="dim"></p>
+
+    <h3>About</h3>
+    <p id="about" style="margin:0"></p>
+
+    <h3>Uses</h3>
+    <p id="uses" class="uses"></p>
+
+    <h3>Source</h3>
+    <a id="src">source</a>
+
+    <p class="note">Each piece is a generator, run a little per frame by <code>demos/host.js</code>. The host also seeds
+      <code>Math.random</code>, so a seed always gives the same piece at the same window size.</p>
+  </aside>
+
+  <main class="stage">
+    <iframe id="frame" title="demo"></iframe>
+  </main>
+</div>
+
+<script>
+const DEMOS = {
+  quilt: {
+    title: "Quilt",
+    about: "One modfield, printed as patchwork. Its value picks each tile's colour, so its bands run across the quilt, and tiles split again and again along the band edges to follow their shape. Motifs turn to face the way the values rise. A second group picks the motif.",
+    uses: ["normalize() as colour", "band edges for subdivision", "slope for rotation", "a second group for motifs"],
+  },
+  tifo: {
+    title: "Tifo",
+    about: "A stadium crowd holding up cards. Everyone reads the modfield once, at their own seat, and holds up the colour for that band; nobody can see the whole picture. A single line field sends a wave through the stand. A few people get it wrong, and some are filming.",
+    uses: ["one sample per seat", "constant + squareWave bands", "a LineField as the wave", "aggregateSpread"],
+  },
+  brocade: {
+    title: "Brocade",
+    about: "Cloth, woven thread by thread. The modfield's band at each crossing decides the weave (satin, twill, herringbone, basket) and the colour of the weft, so every band is a different fabric. Some seeds fold the design into mirrored repeats, as a loom would.",
+    uses: ["bands as weave structures", "one sample per crossing", "flip groups", "folded coordinates"],
+  },
+  raked: {
+    title: "Raked",
+    about: "A dry garden. Rake lines around a stone are its distance, repeated: exactly what a field and a modulator make. Each stone rakes the gravel around it, the nearest one wins, and the seams are where two of them meet. Leaves gather in the bands of one more modfield.",
+    uses: ["field.mod(pos, false) as grooves", "field.dist() for territories", "Rect, Segment, Circle, Sine, Vortex, Cross, Cellular", "a flip field for the ground"],
+  },
+  overprint: {
+    title: "Overprint",
+    about: "Three halftone screens in translucent ink, printed slightly out of register. Each has its own modfield deciding the size of every dot, and its own screen angle. The extra colours come from the overlaps.",
+    uses: ["normalize() as dot size", "one group per ink", "a flip group for the key ink", "modAffect"],
+  },
+  isometric_landscape: {
+    title: "Isometric Landscape",
+    about: "A landscape of blocks where modfields drive characteristics such as height, relief and colour.",
+    uses: ["normalize() as height", "group or flip group per seed", "groupAModulatorOptions"],
+  },
+  sketchy_surface: {
+    title: "Sketchy Surface",
+    about: "A surface of scribbled marks where a modfield drives characteristics such as roughness and texture. It builds up slowly.",
+    uses: ["normalize() as angle", "value % interval as a mask", "group or flip group per seed"],
+  },
+};
+
+const $ = id => document.getElementById(id);
+const pick = $("pick"), frame = $("frame");
+pick.innerHTML = Object.entries(DEMOS).map(([id, d]) => `<option value="${id}">${d.title}</option>`).join("");
+
+function show(id, seed = 1 + Math.floor(Math.random() * 999999)) {
+  if (!Object.hasOwn(DEMOS, id)) id = "quilt";
+  const d = DEMOS[id];
+  pick.value = id;
+  history.replaceState(null, "", "#" + id);
+  $("about").textContent = d.about;
+  $("uses").innerHTML = d.uses.map(u => `<code>${u}</code>`).join(" ");
+  $("src").href = `works/${id}.js`;
+  $("src").textContent = `demos/works/${id}.js`;
+  $("state").textContent = "loading…";
+  // replace() keeps the back button pointing at the previous page, not the previous seed
+  frame.contentWindow.location.replace(`view.html?work=${id}&seed=${seed}`);
+}
+
+pick.onchange = () => show(pick.value);
+$("new").onclick = () => show(pick.value);
+$("save").onclick = () => frame.contentWindow.postMessage({ cmd: "save" }, "*");
+window.addEventListener("message", e => {
+  const m = e.data || {};
+  if (e.source === frame.contentWindow && m.seed != null) $("state").textContent = m.error ? "this seed failed to draw; try another" : `seed ${m.seed} · ${m.running ? "rendering…" : "done"}`;
+});
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
